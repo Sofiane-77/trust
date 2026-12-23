@@ -6,7 +6,7 @@ function PayoffsUI(config){
 
 	// Create DOM
 	self.dom = document.createElement("div");
-	self.dom.className = "object";
+	self.dom.className = "object payoffs";
 	var dom = self.dom;
 	_configText(config, dom);
 	if(config.scale){

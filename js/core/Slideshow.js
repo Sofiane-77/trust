@@ -81,6 +81,12 @@ function Slideshow(config){
 		objectConfig.slideshow = self;
 		var obj = new Classname(objectConfig);
 		obj.slideshow = self;
+		obj.dom.dataset.slideType = objectConfig.type;
+		obj.dom.dataset.slideObject = objectConfig.id;
+		// In the compact layout, the desktop rows determine the reading order.
+		var row = objectConfig.y || 0;
+		if(objectConfig.type === "Button") row = Math.round(row / 10) * 10;
+		obj.dom.style.setProperty("--scene-row", row);
 
 		// Remember it
 		self.objects[objectConfig.id] = obj;

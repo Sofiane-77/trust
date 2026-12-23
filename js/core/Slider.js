@@ -39,38 +39,24 @@ function Slider(config){
 		var param = (value-config.min)/(config.max-config.min); // to (0-1)
 		return param;
 	};
-	self.setParam = function(param){
-
-		// Bounds
-		var value = config.min + (config.max-config.min)*param;
-		value = Math.round(value/config.step)*config.step;
-		self.value = value;
-
-		// DOM
-		knob.style.left = self.value*config.width-15;
-
-	};
 	self.setValue = function(value){
-
-		// Set
 		self.value = value;
-
-		// DOM with param
 		var param = _valueToParam(self.value);
-		knob.style.left = param*(config.width-30);
-
+		// Percentage placement keeps both knob edges inside a resized track.
+		knob.style.left = (param * 100) + "%";
+		knob.style.transform = "translateX(" + (-param * 100) + "%)";
+	};
+	self.setParam = function(param){
+		self.setValue(_paramToValue(param));
 	};
 	if(config.message) listen(self, config.message, self.setValue);
 
-	// Mouse events
-	var _isDragging = false;
-	var _offsetX = 0;
-	var _mouseToParam = function(event){
-
-		// Mouse to Param to Value
-		var param = (event.clientX - _offsetX - dom.getBoundingClientRect().left - 8)/(config.width-30);
-		if(param<0) param=0;
-		if(param>1) param=1;
+	var _updateFromPointer = function(event){
+		var track = dom.getBoundingClientRect();
+		var knobWidth = knob.getBoundingClientRect().width;
+		if(track.width <= knobWidth) return;
+		var param = (event.clientX - track.left - knobWidth / 2) / (track.width - knobWidth);
+		param = Math.max(0, Math.min(1, param));
 		var value = _paramToValue(param);
 
 		// Publish these changes! (only if ACTUALLY changed)
@@ -80,48 +66,15 @@ function Slider(config){
 		}
 
 	};
-	var _onDomMouseDown = function(event){
+	dom.addEventListener("pointerdown", function(event){
+		if(event.button !== 0 || !event.isPrimary) return;
+		dom.setPointerCapture(event.pointerId);
 		if(config.onselect) config.onselect();
-		_mouseToParam(event);
-		_isDragging = true;
-		_offsetX = 0;
-	};
-	var _onKnobMouseDown = function(event){
-		_isDragging = true;
-		if(config.onselect) config.onselect();
-		_offsetX = event.clientX - knob.getBoundingClientRect().left;
-	};
-	var _onWindowMouseMove = function(event){
-		if(_isDragging) _mouseToParam(event);
-	};
-	var _onWindowMouseUp = function(){
-		_isDragging = false;
-	};
-	dom.addEventListener("mousedown",_onDomMouseDown,false);
-	knob.addEventListener("mousedown",_onKnobMouseDown,false);
-	window.addEventListener("mousemove",_onWindowMouseMove,false);
-	window.addEventListener("mouseup",_onWindowMouseUp,false);
-
-	// FOR TOUCH
-	var _fakeEventWrapper = function(event){
-		var fake = {};
-		fake.clientX = event.changedTouches[0].clientX;
-		fake.clientY = event.changedTouches[0].clientY;
-		return fake;
-	};
-	dom.addEventListener("touchstart",function(event){
-		event = _fakeEventWrapper(event);
-		_onDomMouseDown(event);
-	},false);
-	knob.addEventListener("touchstart",function(event){
-		event = _fakeEventWrapper(event);
-		_onKnobMouseDown(event);
-	},false);
-	window.addEventListener("touchmove",function(event){
-		event = _fakeEventWrapper(event);
-		_onWindowMouseMove(event);
-	},false);
-	window.addEventListener("touchend",_onWindowMouseUp,false);
+		_updateFromPointer(event);
+	});
+	dom.addEventListener("pointermove", function(event){
+		if(dom.hasPointerCapture(event.pointerId)) _updateFromPointer(event);
+	});
 
 
 	////////////////////////////////////////

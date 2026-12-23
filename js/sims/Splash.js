@@ -10,8 +10,8 @@ function Splash(config){
 	self.id = config.id;
 
 	// Dimensions, yo
-	var width = $("#main").clientWidth;
-	var height = $("#main").clientHeight;
+	var width = Math.max(960, $("#main").clientWidth);
+	var height = Math.max(540, $("#main").clientHeight);
 	var x = -(width-960)/2;
 	var y = -(height-540)/2;
 

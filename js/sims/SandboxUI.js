@@ -88,8 +88,10 @@ function SandboxUI(config){
 		tabs.style.backgroundPosition = (-showIndex*500)+"px 0px";
 
 		// Show page
-		for(var i=0; i<pages.length; i++) pages[i].style.display = "none";
-		pages[showIndex].style.display = "block";
+		for(var i=0; i<pages.length; i++){
+			pages[i].style.display = i === showIndex ? "block" : "none";
+			tabs.children[i].toggleAttribute("data-active", i === showIndex);
+		}
 
 	};
 	_goToPage(0);

@@ -12,9 +12,25 @@ window.onload = function(){
 		$("#main").style.display = "block";
 		$("#footer").style.display = "block";
 
+		var main = $("#main");
+		var stage = $("#slideshow");
+		var fitStage = function(){
+			var width = main.clientWidth;
+			var height = main.clientHeight;
+			// The desktop scene uses 960 × 540 coordinates with 8 px of clearance per edge.
+			stage.style.setProperty("--scene-scale", Math.min(1, width / 976, height / 556));
+			stage.style.setProperty("--machine-scale", Math.min(1, (width - 32) / 700));
+			stage.style.setProperty("--payoffs-scale", Math.min(1, (width - 56) / 300));
+		};
+		fitStage();
+		new ResizeObserver(fitStage).observe(main);
+		subscribe("slideshow/slideChange", function(){
+			main.scrollTop = 0;
+		});
+
 		// Slideshow
 		slideshow = new Slideshow({
-			dom: $("#slideshow"),
+			dom: stage,
 			slides: SLIDES
 		});
 

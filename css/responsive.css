@@ -1,0 +1,251 @@
+/* Give the chapter controls their own row before they run into the footer icons. */
+@media (max-width: 740px){
+	body{ --footer-height: 86px; }
+	#sound{ top:0; }
+	.sharing{ top:5px; }
+	#select{
+		position:absolute;
+		bottom:0;
+		padding:0;
+	}
+	#select .dot{
+		position:static;
+		width:min(6vw, 23px);
+		height:min(6vw, 23px);
+		margin:6px min(1.25vw, 5px);
+	}
+	#select [data-balloon]::before{ display:none; }
+	#select [data-balloon]::after{
+		max-width:calc(100% - 48px);
+		margin:0;
+		white-space:normal;
+		pointer-events:none;
+	}
+	#translations{
+		position:absolute;
+		top:45px;
+		left:12px;
+		right:12px;
+		width:auto;
+		max-width:none;
+		margin:0;
+	}
+}
+
+/* Let the copy and controls wrap independently of the illustrations on narrow screens. */
+@media (max-width: 600px) and (orientation: portrait), (max-width: 500px){
+	#main{ overflow-y:auto; }
+	#slideshow_container{
+		position:relative;
+		width:auto;
+		height:auto;
+	}
+	#slideshow{
+		position:relative;
+		inset:auto;
+		display:flex;
+		flex-wrap:wrap;
+		align-items:center;
+		align-content:flex-start;
+		justify-content:center;
+		gap:12px;
+		box-sizing:border-box;
+		width:100%;
+		max-width:600px;
+		height:auto;
+		margin:auto;
+		padding:20px 16px;
+		transform:none;
+		isolation:isolate;
+	}
+	#slideshow:has(> [data-slide-object=title]){
+		min-height:calc(100dvh - var(--footer-height));
+		align-content:center;
+	}
+	#slideshow > [data-slide-type]{
+		position:relative;
+		inset:auto !important;
+		order:var(--scene-row);
+	}
+	#slideshow > [data-slide-type=Splash]{
+		position:absolute;
+		inset:0 !important;
+		z-index:-1;
+		display:grid;
+		place-items:center;
+		overflow:hidden;
+		opacity:0.18;
+		pointer-events:none;
+	}
+	#slideshow > [data-slide-type=Splash] canvas{
+		width:100% !important;
+		height:auto !important;
+	}
+	#slideshow > [data-slide-type=Background],
+	#slideshow > .scratcher{
+		display:none !important;
+	}
+	#slideshow > .textbox{
+		box-sizing:border-box;
+		width:100% !important;
+		min-width:0;
+		font-size:18px !important;
+		line-height:1.4 !important;
+		overflow-wrap:anywhere;
+	}
+	#slideshow > [data-slide-object=title]{
+		font-size:clamp(34px, 10.5vw, 64px) !important;
+		line-height:1 !important;
+	}
+	#slideshow > [data-slide-object=subtitle]{ font-size:15px !important; }
+	#slideshow > :is([data-slide-object=labelYou], [data-slide-object=labelThem]){
+		order:132;
+		width:calc(50% - 6px) !important;
+	}
+	#slideshow > [data-slide-type=Iterated]{
+		width:700px;
+		zoom:var(--machine-scale);
+	}
+	#slideshow > [data-slide-type=Tournament]{
+		order:82;
+		width:min(100%, 340px) !important;
+		height:auto !important;
+	}
+	#slideshow > [data-slide-type=ImageBox]{
+		max-width:100%;
+		height:auto;
+		max-height:240px;
+		object-fit:contain;
+	}
+	#slideshow > .character{
+		display:flex;
+		align-items:center;
+		gap:6px;
+		height:auto;
+	}
+	#slideshow .character > div{ position:static; }
+	#slideshow .character #peep{ flex:0 0 105px; }
+	#slideshow .character #desc{ width:auto; height:auto; }
+	#slideshow .credits .big{ font-size:26px; line-height:1.2; }
+
+	#slideshow .button{
+		position:relative !important;
+		inset:auto !important;
+		box-sizing:border-box;
+		width:min(195px, calc(50% - 6px)) !important;
+		min-height:48px;
+		height:auto !important;
+		padding:8px;
+		border:2px solid #333;
+		border-radius:13px 15px 12px 16px;
+		background:#fff;
+		display:grid;
+		place-items:center;
+		transform-origin:center;
+	}
+	#slideshow .button[size=short]{
+		width:auto !important;
+		min-width:min(100%, 88px);
+		max-width:100%;
+	}
+	#slideshow .button[size=long]{ width:min(345px, 100%) !important; }
+	#slideshow .button[data-text-id=sandbox_end_btn]{ max-width:310px; }
+	#slideshow .button[deactivated=yes]{ border-color:#ccc; }
+	#slideshow .button #background{ display:none; }
+	#slideshow .button #text{
+		position:static;
+		width:auto;
+		height:auto;
+		font-size:18px;
+		line-height:1.2;
+		overflow-wrap:anywhere;
+	}
+	#slideshow .button #hitbox{
+		inset:0;
+		width:auto;
+		height:auto;
+	}
+	#slideshow .button[data-balloon]::after{
+		inset:auto auto calc(100% + 6px) 50%;
+		margin:0;
+		width:min(135px, 40vw);
+		font-size:14px;
+		pointer-events:none;
+		transform:translateX(-50%);
+	}
+	#slideshow .button[data-balloon]::before{ display:none; }
+	#slideshow .slider{ width:100% !important; }
+	#slideshow > .slider{ height:32px; }
+
+	/* Let readers continue before scrolling to the optional sandbox settings. */
+	#slideshow > [data-slide-object=label_next]{ order:-2; text-align:center !important; }
+	#slideshow > [data-slide-object=button_next]{ order:-1; }
+	#slideshow > [data-slide-type=SandboxUI]{
+		order:100;
+		display:flex;
+		flex-wrap:wrap;
+		justify-content:center;
+		gap:12px;
+		width:100%;
+	}
+	#sandbox_tabs{
+		position:relative;
+		inset:auto;
+		display:grid;
+		grid-template-columns:repeat(3, minmax(0, 1fr));
+		box-sizing:border-box;
+		width:100%;
+		height:auto;
+		border:2px solid #ccc;
+		border-radius:12px;
+		background:none;
+	}
+	#sandbox_tabs > div{ position:relative; }
+	#sandbox_tabs .hitbox{
+		inset:auto !important;
+		display:grid;
+		place-items:center;
+		width:auto !important;
+		min-height:44px;
+		background:#eee;
+		font-size:clamp(12px, 4vw, 20px);
+	}
+	#sandbox_tabs .hitbox[data-active]{ background:#fff; }
+	#sandbox_tabs .sandbox_page{
+		grid-column:1 / -1;
+		box-sizing:border-box;
+		inset:auto;
+		width:100%;
+		height:auto;
+		padding:10px;
+	}
+	.sandbox_page > :is(.label, .slider, .sandbox_pop), #slideshow .payoffs{
+		position:relative;
+		inset:auto !important;
+	}
+	.sandbox_page > .label{ width:auto !important; }
+	.sandbox_page > .button{ margin:8px auto 0; }
+	.sandbox_page .slider{ margin:4px 0 12px; }
+	#slideshow .payoffs{
+		width:300px;
+		height:300px;
+		margin:auto;
+		transform:none !important;
+		zoom:var(--payoffs-scale);
+	}
+	.sandbox_page .sandbox_pop{
+		display:inline-block;
+		vertical-align:top;
+		width:min(100%, 200px);
+		height:72px;
+		margin:6px 12px 0 0;
+	}
+	.sandbox_pop .slider{ margin:0; }
+
+	#main #scratcher{
+		position:fixed;
+		inset:0 0 var(--footer-height) !important;
+		width:auto !important;
+		height:auto !important;
+	}
+}
