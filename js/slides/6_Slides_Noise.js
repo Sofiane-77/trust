@@ -458,6 +458,7 @@ SLIDES.push({
 			id:"noiseSlider", type:"Slider",
 			x:x, y:y+55, width:450,
 			min:0.00, max:0.50, step:0.01,
+			label: Words.get("label_error_probability"), percent:true,
 			message: "rules/noise"
 		});
 		var _updateLabel = function(value){

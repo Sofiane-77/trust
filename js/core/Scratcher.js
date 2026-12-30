@@ -16,6 +16,8 @@ Scratcher.scratch = function(gotoID){
 	Scratcher.isTransitioning = true;
 
 	var dom = $("#scratcher");
+	var stage = $("#slideshow");
+	stage.inert = true;
 	dom.style.display = "block";
 	dom.className = "scratcher";
 
@@ -37,9 +39,13 @@ Scratcher.scratch = function(gotoID){
 	.then(function(){
 		return Scratcher.scratchAnim(dom, false);
 	})
-	.then(function(){
+	.finally(function(){
 		dom.style.display = "none";
 		Scratcher.isTransitioning = false;
+		stage.inert = false;
+	})
+	.catch(function(error){
+		publish("slideshow/error", [error]);
 	});
 
 };
@@ -72,6 +78,7 @@ Scratcher.scratchAnim = function(dom, scratchIn){
 Scratcher.smallScratch = function(x,y,width,height,_onChange,_onComplete){
 
 	// Create DOM
+	var slide = slideshow.currentSlide;
 	var scratcher = document.createElement("div");
 	scratcher.style.left = x+"px";
 	scratcher.style.top = y+"px";
@@ -84,14 +91,21 @@ Scratcher.smallScratch = function(x,y,width,height,_onChange,_onComplete){
 	// Animate!
 	Scratcher.scratchAnim(scratcher, true)
 	.then(function(){
+		if(!scratcher.isConnected || slideshow.currentSlide !== slide){
+			scratcher.remove();
+			return;
+		}
 		if(_onChange) _onChange();
-	})
-	.then(function(){
 		return Scratcher.scratchAnim(scratcher, false);
 	})
 	.then(function(){
-		slideshow.dom.removeChild(scratcher); // Destroy DOM
-		if(_onComplete) _onComplete();
+		if(!scratcher.isConnected) return;
+		scratcher.remove();
+		if(_onComplete && slideshow.currentSlide === slide) _onComplete();
+	})
+	.catch(function(error){
+		scratcher.remove();
+		publish("slideshow/error", [error]);
 	});
 
 };

@@ -53,18 +53,16 @@ function SandboxUI(config){
 
 		label = label.toUpperCase();
 
-		var hitbox = document.createElement("div");
-		hitbox.className = "hitbox";
+		var hitbox = document.createElement("button");
+		hitbox.type = "button";
+		hitbox.className = "hitbox game-control";
+		hitbox.setAttribute("aria-controls", "sandbox-page-" + pageIndex);
 		hitbox.style.left = x+"px";
 		hitbox.style.width = width+"px";
 		hitbox.innerHTML = label;
 		tabs.appendChild(hitbox);
 
-		(function(pageIndex){
-			hitbox.onclick = function(){
-				_goToPage(pageIndex);
-			};
-		})(pageIndex);
+		hitbox.onclick = function(){ _goToPage(pageIndex); };
 
 	};
 	_makeHitbox(Words.get("label_population"), 30, 100, 0);
@@ -73,13 +71,14 @@ function SandboxUI(config){
 
 	// Pages
 	var pages = [];
-	var _makePage = function(){
+	var _makePage = function(index){
 		var page = document.createElement("div");
 		page.className = "sandbox_page";
+		page.id = "sandbox-page-" + index;
 		tabs.appendChild(page);
 		pages.push(page);
 	};
-	for(var i=0; i<3; i++) _makePage(); // make three pages
+	for(var i=0; i<3; i++) _makePage(i);
 
 	// Go To Page
 	var _goToPage = function(showIndex){
@@ -91,6 +90,7 @@ function SandboxUI(config){
 		for(var i=0; i<pages.length; i++){
 			pages[i].style.display = i === showIndex ? "block" : "none";
 			tabs.children[i].toggleAttribute("data-active", i === showIndex);
+			tabs.children[i].setAttribute("aria-pressed", i === showIndex);
 		}
 
 	};
@@ -147,6 +147,7 @@ function SandboxUI(config){
 			var popSlider = new Slider({
 				x:0, y:35, width:200,
 				min:0, max:25, step:1,
+				label: popName.textContent,
 				message: message,
 				onselect: function(){
 					_anchorPopulation(peepID);
@@ -339,6 +340,7 @@ function SandboxUI(config){
 	var slider_turns = new Slider({
 		x:0, y:35, width:430,
 		min:1, max:50, step:1,
+		label: Words.get("label_rounds"),
 		message: "rules/turns"
 	});
 	sliders.push(slider_turns);
@@ -356,6 +358,7 @@ function SandboxUI(config){
 	var slider_evolution = new Slider({
 		x:0, y:165, width:430,
 		min:1, max:10, step:1,
+		label: Words.get("label_replaced_players"),
 		message: "rules/evolution"
 	});
 	sliders.push(slider_evolution);
@@ -373,6 +376,7 @@ function SandboxUI(config){
 	var slider_noise = new Slider({
 		x:0, y:290, width:430,
 		min:0.00, max:0.50, step:0.01,
+		label: Words.get("label_error_probability"), percent:true,
 		message: "rules/noise"
 	});
 	sliders.push(slider_noise);

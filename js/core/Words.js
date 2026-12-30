@@ -1,9 +1,3 @@
-/**********************
-
-Convert a word.html to a JSON containing innerHTMLs
-
-**********************/
-
 window.Words = {};
 Words.text = null;
 
@@ -12,45 +6,34 @@ Words.get = function(id){
 };
 
 Words.convert = function(filepath){
-
-	// Promise
 	var deferred = Q.defer();
+	var request = new XMLHttpRequest();
+	request.open("GET", filepath);
+	request.timeout = Loader.timeout;
 
-	// Get dat stuff
-	var request = pegasus(filepath);
-	request.then(
-		
-		// success handler
-		function(data, xhr) {
-
-			// Convert HTML...
-			var words = document.createElement("div");
-			words.innerHTML = xhr.response;
-			var paragraphs = words.querySelectorAll("p");
-
-			// ...to a JSON
-			Words.text = {}; // new one!
-			for(var i=0;i<paragraphs.length;i++){
-				var p = paragraphs[i];
-				var id = p.id;
-				var html = p.innerHTML;
-				Words.text[id] = html;
-			}
-
-			// Fulfil promise!
-			deferred.resolve(Words.text);
-
-		},
-
-		// error handler (optional)
-		function(data, xhr) {
-			alert("AHHHHHHHHHHHH, PROBLEM LOADING WORDS");
-			console.error(data, xhr.status)
+	function fail(){
+		deferred.reject(new Error("Could not load " + filepath + " (HTTP " + request.status + ")"));
+	}
+	request.onerror = request.ontimeout = fail;
+	request.onload = function(){
+		if(request.status < 200 || request.status >= 300){
+			fail();
+			return;
 		}
 
-	);
-
-	// Return Promise
+		var template = document.createElement("template");
+		template.innerHTML = request.responseText;
+		var texts = {};
+		template.content.querySelectorAll("p[id]").forEach(function(paragraph){
+			texts[paragraph.id] = paragraph.innerHTML;
+		});
+		if(!texts.title || !texts.intro || !texts.loading || !texts.loading_done){
+			deferred.reject(new Error("Required texts are missing from " + filepath));
+			return;
+		}
+		Words.text = texts;
+		deferred.resolve(texts);
+	};
+	request.send();
 	return deferred.promise;
-
 };

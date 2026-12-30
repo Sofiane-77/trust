@@ -106,6 +106,7 @@ SLIDES.push({
 			id:"roundsSlider", type:"Slider",
 			x:0, y:y+30, width:450,
 			min:1, max:20, step:1,
+			label: Words.get("label_rounds"),
 			message: "rules/turns"
 		});
 		_.misc = {};

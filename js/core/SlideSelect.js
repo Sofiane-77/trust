@@ -31,9 +31,12 @@ function SlideSelectDot(slide){
 	self.slide = slide;
 
 	// DOM
-	self.dom = document.createElement("div");
-	self.dom.className = "dot";
-	self.dom.setAttribute("data-balloon", Words.get("chapter_"+slide.id));
+	self.dom = document.createElement("button");
+	self.dom.type = "button";
+	self.dom.className = "dot game-control";
+	var label = Words.get("chapter_"+slide.id).trim();
+	self.dom.setAttribute("aria-label", label);
+	self.dom.setAttribute("data-balloon", label);
 	self.dom.setAttribute("data-balloon-pos", "up");
 	
 	// On Click
@@ -46,8 +49,10 @@ function SlideSelectDot(slide){
 		if(!id) return; // nah
 		if(id==slide.id){
 			self.dom.setAttribute("selected","yes");
+			self.dom.setAttribute("aria-current","step");
 		}else{
 			self.dom.removeAttribute("selected");
+			self.dom.removeAttribute("aria-current");
 		}
 	});
 

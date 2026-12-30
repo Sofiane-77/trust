@@ -200,7 +200,7 @@
 		border-radius:12px;
 		background:none;
 	}
-	#sandbox_tabs > div{ position:relative; }
+	#sandbox_tabs > *{ position:relative; }
 	#sandbox_tabs .hitbox{
 		inset:auto !important;
 		display:grid;
@@ -209,6 +209,7 @@
 		min-height:44px;
 		background:#eee;
 		font-size:clamp(12px, 4vw, 20px);
+		text-align:center;
 	}
 	#sandbox_tabs .hitbox[data-active]{ background:#fff; }
 	#sandbox_tabs .sandbox_page{

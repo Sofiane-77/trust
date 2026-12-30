@@ -42,8 +42,10 @@ function IncDecNumber(config){
 	self.setValue(config.value);
 
 	// Two buttons
-	var up = document.createElement("div");
-	up.className = "incdec_control";
+	var up = document.createElement("button");
+	up.type = "button";
+	up.className = "incdec_control game-control";
+	up.setAttribute("aria-label", Words.get("label_increase_payoff").trim() + " " + config.label);
 	up.setAttribute("arrow","up");
 	up.onclick = function(){
 		self.setValue(self.value+1);
@@ -52,8 +54,10 @@ function IncDecNumber(config){
 	};
 	dom.appendChild(up);
 
-	var down = document.createElement("div");
-	down.className = "incdec_control";
+	var down = document.createElement("button");
+	down.type = "button";
+	down.className = "incdec_control game-control";
+	down.setAttribute("aria-label", Words.get("label_decrease_payoff").trim() + " " + config.label);
 	down.setAttribute("arrow","down");
 	down.onclick = function(){
 		self.setValue(self.value-1);

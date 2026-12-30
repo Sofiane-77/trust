@@ -34,6 +34,7 @@ function PayoffsUI(config){
 
 			var number = new IncDecNumber({
 				x:x, y:y, max:5, min:-5,
+				label: Words.get("label_payoff_" + letter).trim(),
 				value: PD.PAYOFFS[letter],
 				onchange: function(value){
 					publish("pd/editPayoffs/"+letter,[value]);

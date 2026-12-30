@@ -1,19 +1,35 @@
 var slideshow, slideSelect;
 window.onload = function(){
+	var main = $("#main");
+	var footer = $("#footer");
+	var stage = $("#slideshow");
+	var preloader = $("#preloader");
+	var retry = $("#retry-loading");
+	var keyboardNavigation = false;
 
-	// PRELOADER
-	Q.all([
-		Loader.loadAssets(Loader.manifestPreload),
-		Words.convert("words.html")
-	]).then(function(){
+	retry.onclick = function(){ window.location.reload(); };
+	function showError(error){
+		console.error(error);
+		main.style.display = "none";
+		footer.style.display = "none";
+		preloader.hidden = false;
+		$("#loading-status").textContent = "Le jeu n’a pas pu se charger. Réessayez.";
+		retry.hidden = false;
+		retry.focus();
+	}
+	subscribe("slideshow/error", showError);
+	document.addEventListener("keydown", function(){ keyboardNavigation = true; });
+	document.addEventListener("pointerdown", function(){ keyboardNavigation = false; });
 
-		// CHANGE DOM
-		document.body.removeChild($("#preloader"));
-		$("#main").style.display = "block";
-		$("#footer").style.display = "block";
-
-		var main = $("#main");
-		var stage = $("#slideshow");
+	Q.fcall(function(){
+		return Q.all([
+			Loader.loadAssets(Loader.manifestPreload),
+			Words.convert("words.html?v13")
+		]);
+	}).then(function(){
+		preloader.hidden = true;
+		main.style.display = "block";
+		footer.style.display = "block";
 		var fitStage = function(){
 			var width = main.clientWidth;
 			var height = main.clientHeight;
@@ -26,6 +42,7 @@ window.onload = function(){
 		new ResizeObserver(fitStage).observe(main);
 		subscribe("slideshow/slideChange", function(){
 			main.scrollTop = 0;
+			if(keyboardNavigation && !main.contains(document.activeElement)) main.focus();
 		});
 
 		// Slideshow
@@ -52,26 +69,20 @@ window.onload = function(){
 
 		// SOUND
 		var _soundIsOn = true;
-		$("#sound").onclick = function(){
+		var sound = $("#sound");
+		sound.onclick = function(){
 			_soundIsOn = !_soundIsOn;
 			Howler.mute(!_soundIsOn);
-			$("#sound").setAttribute("sound", _soundIsOn?"on":"off");
+			sound.setAttribute("sound", _soundIsOn?"on":"off");
+			sound.setAttribute("aria-pressed", _soundIsOn);
 		};
 
-		// LOAD REAL THINGS
-		Loader.loadAssets(
-			Loader.manifest,
-			function(){
-				publish("preloader/done");
-			},
-			function(ratio){
-				publish("preloader/progress", [ratio]);
-			}
-		);
-
-		// First slide!
 		slideshow.nextSlide();
-
-	});
+		return Loader.loadAssets(Loader.manifest, function(ratio){
+			publish("preloader/progress", [ratio]);
+		});
+	}).then(function(){
+		publish("preloader/done");
+	}).catch(showError);
 
 };

@@ -101,6 +101,7 @@ function Slideshow(config){
 
 		// Find it...
 		var obj = self.objects[objectID];
+		if(!obj) return;
 
 		// Remove from memory & DOM
 		delete self.objects[objectID];

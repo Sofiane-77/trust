@@ -35,8 +35,12 @@ function Button(config){
 	bg.id = "background";
 	var text = document.createElement("div");
 	text.id = "text";
-	var hitbox = document.createElement("div");
+	text.setAttribute("aria-hidden", "true");
+	var hitbox = document.createElement("button");
 	hitbox.id = "hitbox";
+	hitbox.className = "game-control";
+	hitbox.type = "button";
+	if(config.tooltip) hitbox.setAttribute("aria-description", Words.get(config.tooltip).trim());
 	button.appendChild(bg);
 	button.appendChild(text);
 	button.appendChild(hitbox);
@@ -52,6 +56,7 @@ function Button(config){
 	};
 	self.setText2 = function(words){
 		text.innerHTML = words;
+		hitbox.setAttribute("aria-label", text.textContent.trim());
 	};
 	self.setText(config.text_id);
 
@@ -90,10 +95,12 @@ function Button(config){
 	self.active = true;
 	self.activate = function(){
 		self.active = true;
+		hitbox.disabled = false;
 		button.removeAttribute("deactivated");
 	};
 	self.deactivate = function(){
 		self.active = false;
+		hitbox.disabled = true;
 		button.setAttribute("deactivated","yes");
 		button.removeAttribute("hover");
 	};

@@ -33,10 +33,30 @@ body{
     left: 0;
     right: 0;
     bottom: 0;
-    width: 200px;
-    height: 50px;
+    width: min(calc(100% - 32px), 480px);
+    height: fit-content;
     font-size: 30px;
     text-align: center;
+}
+.game-control{
+	appearance:none;
+	background:transparent;
+	border:0;
+	padding:0;
+	color:inherit;
+	font:inherit;
+}
+.game-control:focus-visible, .slider:focus-visible{
+	outline:3px solid #3476cf;
+	outline-offset:3px;
+}
+#retry-loading{
+	margin-top:16px;
+	padding:8px 18px;
+	border:2px solid currentColor;
+	border-radius:10px;
+	font-size:22px;
+	cursor:pointer;
 }
 #main{
 	width: 100%;
@@ -88,7 +108,7 @@ s{
 	height: 50px;
 	cursor: pointer;
 }
-#sound > div{
+#sound > span{
 	position: absolute;
 }
 #sound #sound_icon{
@@ -101,6 +121,7 @@ s{
 }
 #sound #sound_on, #sound #sound_off{
 	left: 52px;
+	top: 0;
     font-size: 30px;
     line-height: 55px;
 }
@@ -228,6 +249,8 @@ s{
 }
 .button #hitbox{
 	position: absolute;
+	top: 0;
+	left: 0;
 	width:195px; height:55px;
 	cursor: pointer;
 }
@@ -313,13 +336,14 @@ s{
 	user-select: none; 
 	cursor: default;
 }
-#sandbox_tabs > div{
+#sandbox_tabs > *{
 	position: absolute;
 }
 #sandbox_tabs .hitbox{
 	cursor: pointer;
 	font-size: 25px;
 	top: 22px;
+	text-align:left;
 }
 #sandbox_tabs .sandbox_page{
 	width: 433px;
@@ -331,7 +355,7 @@ s{
 	width: 0; height: 0;
 	position: absolute;
 }
-.incdec > div{
+.incdec > *{
 	position: absolute;
 }
 .incdec > .incdec_num{
@@ -533,6 +557,7 @@ s{
     padding-top: 15px;
 }
 #select .dot{
+	box-sizing:content-box;
 	width: 30px;
 	height: 30px;
 	border-radius: 40px;
@@ -543,6 +568,10 @@ s{
 }
 #select .dot[selected]{
 	background: #fff;
+}
+@media (hover: none){
+	#select .dot:not(:focus-visible)::before,
+	#select .dot:not(:focus-visible)::after{ display:none; }
 }
 
 /*************************/

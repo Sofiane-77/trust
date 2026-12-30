@@ -1,111 +1,107 @@
 window.Loader = {};
 
 Loader.manifest = {};
-Loader.manifestPreload = {}; // For Preloader
+Loader.manifestPreload = {};
 Loader.sounds = {};
+Loader.timeout = 30000;
 
-/***************
+(function(){
+	PIXI.loader.use(function(resource, next){
+		// Pixi's spritesheet callback assumes its image was loaded successfully.
+		if(resource.error) resource.onAfterMiddleware.detachAll();
+		next();
+	});
 
-Actually LOAD all the assets in a manifest. Like so:
-
-Loader.loadAssets(Loader.manifest, function(){
-	Loader.sceneManager.gotoScene(Loader.START_SCENE);
-	Loader.startUpdateAndDraw();
-});
-
-***************/
-Loader.loadAssets = function(manifest, completeCallback, progressCallback){
-
-	var deferred = Q.defer();
-	completeCallback = completeCallback || function(){};
-	progressCallback = progressCallback || function(){};
-
-	// ABSOLUTE NUMBER OF ASSETS!
-	var _isLoadingImages = 0;
-	var _isLoadingSounds = 0;
-	var _totalAssetsLoaded = 0;
-	var _totalAssetsToLoad = 0;
-	for(var key in manifest){
-		var src = manifest[key];
-
-		// Loading sounds or images?
-		if(src.slice(-4)==".mp3") _isLoadingSounds=1;
-		else _isLoadingImages=1;
-
-		// Loading sprite or image?
-		if(src.slice(-5)==".json") _totalAssetsToLoad+=2; // Is Sprite. Actually TWO assets.
-		else _totalAssetsToLoad+=1;
-		
-	}
-
-	// When you load an asset
-	var _onAssetLoad = function(){
-		_totalAssetsLoaded++;
-		if(progressCallback){
-			progressCallback(_totalAssetsLoaded/_totalAssetsToLoad); // Callback PROGRESS
-		}
+	// Effects are optional. Keep the existing playback calls valid for missing sounds.
+	var silentSound = {
+		play: function(){},
+		volume: function(){ return this; },
+		loop: function(){ return this; },
+		stereo: function(){ return this; }
 	};
 
-	// When you load a group
-	var _groupsToLoad = _isLoadingImages + _isLoadingSounds;
-	var _onGroupLoaded = function(){
-		_groupsToLoad--;
-		if(_groupsToLoad==0){
-			completeCallback(); // DONE.
+	function loadSound(key, src, onProgress){
+		var deferred = Q.defer();
+		var sound = new Howl({src: [src], preload: false});
+		var finished = false;
+		var timer = setTimeout(function(){ onError(null, "Loading timed out"); }, Loader.timeout);
+		Loader.sounds[key] = sound;
+
+		function finish(error){
+			if(finished) return;
+			finished = true;
+			clearTimeout(timer);
+			sound.off("load", onLoad);
+			sound.off("loaderror", onError);
+			if(error){
+				Loader.sounds[key] = silentSound;
+				sound.unload();
+				console.warn("Could not load sound", src, error);
+			}
+			onProgress();
 			deferred.resolve();
 		}
-	};
+		function onLoad(){ finish(); }
+		function onError(id, error){ finish(error || "Audio unavailable"); }
 
-	// HOWLER - Loading Sounds
-	var _soundsToLoad = 0;
-	var _onSoundLoad = function(){
-		_soundsToLoad--;
-		_onAssetLoad();
-		if(_soundsToLoad==0) _onGroupLoaded();
-	};
+		sound.once("load", onLoad);
+		sound.once("loaderror", onError);
+		sound.load();
+		return deferred.promise;
+	}
 
-	// PIXI - Loading Images & Sprites (or pass it to Howler)
-	var loader = PIXI.loader;
-	var resources = PIXI.loader.resources;
-	for(var key in manifest){
+	function loadVisuals(assets, onProgress){
+		if(!assets.length) return Q.resolve();
+		var deferred = Q.defer();
+		var loader = PIXI.loader;
+		assets.forEach(function(asset){ loader.add(asset[0], asset[1]); });
 
-		var src = manifest[key];
+		var timer = setTimeout(function(){ finish(new Error("Loading images timed out")); }, Loader.timeout);
+		var progress = loader.onProgress.add(onProgress);
+		var error = loader.onError.once(function(cause, loader, resource){
+			finish(new Error("Could not load " + resource.url + ": " + cause.message));
+		});
+		var complete = loader.onComplete.once(function(){ finish(); });
 
-		// Is MP3. Leave it to Howler.
-		if(src.slice(-4)==".mp3"){
-			var sound = new Howl({ src:[src] });
-			_soundsToLoad++;
-			sound.once('load', _onSoundLoad);
-			Loader.sounds[key] = sound;
-			continue;
+		function finish(cause){
+			clearTimeout(timer);
+			progress.detach();
+			error.detach();
+			complete.detach();
+			if(cause){
+				Q.nextTick(function(){ loader.reset(); });
+				deferred.reject(cause);
+			}else{
+				deferred.resolve();
+			}
 		}
 
-		// Otherwise, is an image (or json). Leave it to PIXI.
-	    loader.add(key, src);
-
+		loader.load();
+		return deferred.promise;
 	}
-	loader.on('progress', _onAssetLoad);
-	loader.once('complete', _onGroupLoaded);
-	loader.load();
 
-	// Promise!
-	return deferred.promise;
+	Loader.loadAssets = function(manifest, progressCallback){
+		var assets = Object.keys(manifest).map(function(key){ return [key, manifest[key]]; });
+		var total = assets.reduce(function(count, asset){
+			// A sprite sheet includes the JSON and its image.
+			return count + (asset[1].endsWith(".json") ? 2 : 1);
+		}, 0);
+		var loaded = 0;
+		function onProgress(){
+			loaded++;
+			if(progressCallback) progressCallback(Math.min(1, loaded / total));
+		}
+		var visuals = [];
+		var pending = [];
+		assets.forEach(function(asset){
+			if(asset[1].endsWith(".mp3")) pending.push(loadSound(asset[0], asset[1], onProgress));
+			else visuals.push(asset);
+		});
+		pending.push(loadVisuals(visuals, onProgress));
+		return Q.all(pending);
+	};
+})();
 
-};
-
-/***************
-
-Add assets to manifest! Like so:
-
-Loader.addToManifest(Loader.manifest,{
-	bg: "sprites/bg.png",
-	button: "sprites/button/button.json",
-	[key]: [filepath],
-	[key]: [filepath],
-	etc...
-});
-
-***************/
 Loader.addToManifest = function(manifest, keyValues){
 	for(var key in keyValues){
 		manifest[key] = keyValues[key];

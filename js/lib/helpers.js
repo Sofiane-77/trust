@@ -68,9 +68,11 @@ var _s = function(seconds){
 
 // Animation
 var _hide = function(object){
+	object.dom.inert = true;
 	object.dom.style.opacity = 0;
 };
 var _show = function(object){
+	object.dom.inert = false;
 	object.dom.style.opacity = 1;
 };
 var _fadeIn = function(object, time){
@@ -79,6 +81,7 @@ var _fadeIn = function(object, time){
 		object.dom.style.opacity = 1;
 		setTimeout(function(){
 			object.dom.classList.remove("fader");
+			if(object.dom.style.opacity === "1") object.dom.inert = false;
 		},500);
 	},time);
 };
